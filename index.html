@@ -268,7 +268,7 @@
     <div class="admin-header">
       <div>
         <strong>⚙️ Panou Control REP.RO</strong>
-        <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">Modificările se exportă în fișierul index.html</span>
+        <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">Apasă „Descarcă index.html Actualizat” și urcă-l pe GitHub</span>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn btn-ghost" onclick="togglePause()" id="pause-toggle-btn">⏸️ Mod Pauză: OPRIT</button>
@@ -363,14 +363,11 @@
     const ADMIN_PASS = "zarasilola22";
     const INSTAGRAM_USER = "rep.ro19";
 
-    let state = JSON.parse(document.getElementById("catalog-data").textContent);
-    const savedLocal = localStorage.getItem("repro_catalog_v1");
-    if (savedLocal) {
-      try { state = JSON.parse(savedLocal); } catch (e) {}
-    }
-
-    function saveLocal() {
-      localStorage.setItem("repro_catalog_v1", JSON.stringify(state));
+    let state = { paused: false, products: [] };
+    try {
+      state = JSON.parse(document.getElementById("catalog-data").textContent);
+    } catch (e) {
+      state = { paused: false, products: [] };
     }
 
     function renderProducts() {
@@ -452,7 +449,28 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { document.getElementById("p-img").value = reader.result; };
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 600;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSide) {
+            h = Math.round((h * maxSide) / w);
+            w = maxSide;
+          } else if (h >= w && h > maxSide) {
+            w = Math.round((w * maxSide) / h);
+            h = maxSide;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          document.getElementById("p-img").value = canvas.toDataURL("image/jpeg", 0.72);
+        };
+        img.src = reader.result;
+      };
       reader.readAsDataURL(file);
     }
 
@@ -469,12 +487,12 @@
       }
 
       state.products.unshift({ id: Date.now(), name, price, sizes, category, image });
-      saveLocal();
       renderProducts();
 
       document.getElementById("p-name").value = "";
       document.getElementById("p-price").value = "";
       document.getElementById("p-img").value = "";
+      document.getElementById("p-file").value = "";
     }
 
     function editPrice(id) {
@@ -483,7 +501,6 @@
       const newPrice = prompt(`Preț nou (LEI) pentru ${item.name}:`, item.price);
       if (newPrice !== null && !isNaN(Number(newPrice)) && Number(newPrice) > 0) {
         item.price = Number(newPrice);
-        saveLocal();
         renderProducts();
       }
     }
@@ -491,13 +508,11 @@
     function deleteProduct(id) {
       if (!confirm("Ștergi acest produs?")) return;
       state.products = state.products.filter(p => p.id !== id);
-      saveLocal();
       renderProducts();
     }
 
     function togglePause() {
       state.paused = !state.paused;
-      saveLocal();
       renderProducts();
     }
 
