@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REP.RO — Catalog Oficial</title>
+  <style>
+    :root {
+      --bg-deep: #0b0616;
+      --bg-card: #160d2b;
+      --bg-card-hover: #1f123d;
+      --purple-main: #9d4edd;
+      --purple-glow: #c77dff;
+      --text-main: #f8f5ff;
+      --text-muted: #b8a9d6;
+      --border-color: rgba(199, 125, 255, 0.22);
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top center, #240b4c 0%, var(--bg-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    #admin-bar {
+      display: none;
+      background: #1a0b36;
+      border-bottom: 2px solid var(--purple-main);
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    }
+    #admin-bar.active { display: block; }
+
+    .admin-header {
+      max-width: 1200px;
+      margin: 0 auto 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .admin-controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 12px; color: var(--text-muted); }
+    .field input {
+      background: #0e071d;
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, #7b2cbf, #9d4edd); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.12); }
+    .btn-success { background: var(--success); color: #052e16; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border-color); }
+
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #9d4edd, #5a189a);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 20px rgba(157, 78, 221, 0.5);
+    }
+    .brand h1 { font-size: 24px; letter-spacing: 1.5px; }
+    .brand span { font-size: 12px; color: var(--purple-glow); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lock-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    .lock-btn:hover { color: #fff; border-color: var(--purple-glow); }
+
+    .hero {
+      max-width: 1200px;
+      margin: 26px auto 18px;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero h2 { font-size: 28px; }
+    .hero p { color: var(--text-muted); font-size: 14px; }
+
+    .search-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      width: 260px;
+      max-width: 100%;
+    }
+
+    #pause-banner {
+      display: none;
+      max-width: 1160px;
+      margin: 20px auto;
+      padding: 36px 20px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid var(--purple-main);
+      border-radius: 18px;
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 16px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--purple-glow);
+      background: var(--bg-card-hover);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      background: #100822;
+    }
+
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .tag {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(157, 78, 221, 0.2);
+      color: var(--purple-glow);
+      border: 1px solid rgba(199, 125, 255, 0.3);
+    }
+
+    .card-title { font-size: 17px; font-weight: 700; }
+    .card-meta { font-size: 13px; color: var(--text-muted); }
+    .card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .price { font-size: 19px; font-weight: 800; color: var(--purple-glow); }
+
+    .card-admin-actions {
+      display: none;
+      padding: 10px 16px;
+      background: rgba(0,0,0,0.3);
+      border-top: 1px solid var(--border-color);
+      gap: 8px;
+    }
+    body.is-admin .card-admin-actions { display: flex; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 2, 12, 0.82);
+      z-index: 1000;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: #190e31;
+      border: 1px solid var(--purple-main);
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 26px 20px;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+  <section id="admin-bar">
+    <div class="admin-header">
+      <div>
+        <strong>⚙️ Panou Control REP.RO</strong>
+        <span style="font-size:12px; color:var(--text-muted); margin-left:8px;">Modificările se exportă în fișierul index.html</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost" onclick="togglePause()" id="pause-toggle-btn">⏸️ Mod Pauză: OPRIT</button>
+        <button class="btn btn-success" onclick="exportSite()">💾 Descarcă index.html Actualizat</button>
+        <button class="btn btn-danger" onclick="logoutAdmin()">Închide Admin</button>
+      </div>
+    </div>
+
+    <div class="admin-controls">
+      <div class="field">
+        <label>Nume Produs</label>
+        <input type="text" id="p-name" placeholder="ex: Hanorac Cosmic Purple" />
+      </div>
+      <div class="field">
+        <label>Preț (LEI)</label>
+        <input type="number" id="p-price" placeholder="ex: 249" />
+      </div>
+      <div class="field">
+        <label>Mărimi / Detalii</label>
+        <input type="text" id="p-sizes" placeholder="ex: S, M, L, XL" />
+      </div>
+      <div class="field">
+        <label>Categorie</label>
+        <input type="text" id="p-cat" placeholder="ex: Hanorace" />
+      </div>
+      <div class="field">
+        <label>Poză (Link URL sau fișier)</label>
+        <input type="text" id="p-img" placeholder="https://... sau alege fișier" />
+      </div>
+      <div class="field">
+        <label>Sau încarcă din PC</label>
+        <input type="file" id="p-file" accept="image/*" onchange="handleFileUpload(event)" />
+      </div>
+      <button class="btn btn-primary" onclick="addProduct()">+ Adaugă Produs</button>
+    </div>
+  </section>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">R</div>
+      <div>
+        <h1>REP.RO</h1>
+        <span>Streetwear &amp; Exclusive Drops</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="https://instagram.com/rep.ro19" target="_blank" rel="noopener">Instagram @rep.ro19</a>
+      <button class="lock-btn" onclick="openLoginModal()" title="Admin Panel">🔒</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h2>Catalog Produse</h2>
+      <p>Alege produsul dorit și apasă pe <strong>Comandă DM</strong> (@rep.ro19).</p>
+    </div>
+    <input type="text" class="search-box" id="search-input" placeholder="Caută produs sau categorie..." oninput="renderProducts()" />
+  </section>
+
+  <div id="pause-banner">
+    <h2 style="color:var(--purple-glow); margin-bottom:8px;">⏳ Magazinul este momentan pe pauză</h2>
+    <p style="color:var(--text-muted);">Pregătim un drop nou! Urmărește-ne pe Instagram <strong>@rep.ro19</strong> pentru anunțuri.</p>
+  </div>
+
+  <main class="grid" id="product-grid"></main>
+
+  <footer>
+    © 2026 REP.RO — Comenzi rapide prin DM pe Instagram: <strong>@rep.ro19</strong>
+  </footer>
+
+  <div class="modal-backdrop" id="login-modal">
+    <div class="modal">
+      <h3>🔒 Acces Admin REP.RO</h3>
+      <p style="font-size:13px; color:var(--text-muted);">Introdu parola de administrator pentru a edita catalogul.</p>
+      <input type="password" id="admin-pass-input" placeholder="Parola..." style="padding:10px; border-radius:8px; border:1px solid var(--border-color); background:#0e071d; color:#fff;" onkeydown="if(event.key==='Enter') checkAdminPassword()" />
+      <p id="login-error" style="display:none; color:#fca5a5; font-size:12px;">Parolă incorectă.</p>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn btn-ghost" onclick="closeLoginModal()">Anulează</button>
+        <button class="btn btn-primary" onclick="checkAdminPassword()">Intră</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="catalog-data" type="application/json">
+  {
+    "paused": false,
+    "products": []
+  }
+  </script>
+
+  <script>
+    const ADMIN_PASS = "zarasilola22";
+    const INSTAGRAM_USER = "rep.ro19";
+
+    let state = JSON.parse(document.getElementById("catalog-data").textContent);
+    const savedLocal = localStorage.getItem("repro_catalog_v1");
+    if (savedLocal) {
+      try { state = JSON.parse(savedLocal); } catch (e) {}
+    }
+
+    function saveLocal() {
+      localStorage.setItem("repro_catalog_v1", JSON.stringify(state));
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("product-grid");
+      const pauseBanner = document.getElementById("pause-banner");
+      const pauseBtn = document.getElementById("pause-toggle-btn");
+      const query = document.getElementById("search-input").value.toLowerCase().trim();
+
+      pauseBtn.textContent = state.paused ? "▶️ Mod Pauză: ACTIV" : "⏸️ Mod Pauză: OPRIT";
+
+      if (state.paused && !document.body.classList.contains("is-admin")) {
+        pauseBanner.style.display = "block";
+        grid.style.display = "none";
+        return;
+      } else {
+        pauseBanner.style.display = state.paused ? "block" : "none";
+        grid.style.display = "grid";
+      }
+
+      const filtered = state.products.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        (p.category || "").toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = filtered.map(p => {
+        const dmText = encodeURIComponent(`Salut! Vreau să comand: ${p.name} (${p.price} LEI)`);
+        const igUrl = `https://ig.me/m/${INSTAGRAM_USER}?text=${dmText}`;
+        return `
+          <article class="card">
+            <img class="card-img" src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/600x600/1b0e36/c77dff?text=REP.RO'" />
+            <div class="card-body">
+              <span class="tag">${p.category || "Drop"}</span>
+              <h3 class="card-title">${p.name}</h3>
+              <div class="card-meta">Mărimi: ${p.sizes || "Standard"}</div>
+              <div class="card-footer">
+                <span class="price">${p.price} LEI</span>
+                <a class="btn btn-primary" href="${igUrl}" target="_blank" rel="noopener">Comandă DM</a>
+              </div>
+            </div>
+            <div class="card-admin-actions">
+              <button class="btn btn-ghost" style="flex:1;" onclick="editPrice(${p.id})">✏️ Preț</button>
+              <button class="btn btn-danger" onclick="deleteProduct(${p.id})">🗑️</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openLoginModal() {
+      if (document.body.classList.contains("is-admin")) return;
+      document.getElementById("login-modal").classList.add("open");
+      document.getElementById("admin-pass-input").focus();
+    }
+
+    function closeLoginModal() {
+      document.getElementById("login-modal").classList.remove("open");
+      document.getElementById("login-error").style.display = "none";
+    }
+
+    function checkAdminPassword() {
+      const val = document.getElementById("admin-pass-input").value;
+      if (val === ADMIN_PASS) {
+        document.body.classList.add("is-admin");
+        document.getElementById("admin-bar").classList.add("active");
+        closeLoginModal();
+        renderProducts();
+      } else {
+        document.getElementById("login-error").style.display = "block";
+      }
+    }
+
+    function logoutAdmin() {
+      document.body.classList.remove("is-admin");
+      document.getElementById("admin-bar").classList.remove("active");
+      renderProducts();
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("p-img").value = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function addProduct() {
+      const name = document.getElementById("p-name").value.trim();
+      const price = Number(document.getElementById("p-price").value);
+      const sizes = document.getElementById("p-sizes").value.trim() || "S, M, L";
+      const category = document.getElementById("p-cat").value.trim() || "Drop";
+      const image = document.getElementById("p-img").value.trim() || "https://placehold.co/600x600/1b0e36/c77dff?text=REP.RO";
+
+      if (!name || !price) {
+        alert("Completează numele și prețul produsului.");
+        return;
+      }
+
+      state.products.unshift({ id: Date.now(), name, price, sizes, category, image });
+      saveLocal();
+      renderProducts();
+
+      document.getElementById("p-name").value = "";
+      document.getElementById("p-price").value = "";
+      document.getElementById("p-img").value = "";
+    }
+
+    function editPrice(id) {
+      const item = state.products.find(p => p.id === id);
+      if (!item) return;
+      const newPrice = prompt(`Preț nou (LEI) pentru ${item.name}:`, item.price);
+      if (newPrice !== null && !isNaN(Number(newPrice)) && Number(newPrice) > 0) {
+        item.price = Number(newPrice);
+        saveLocal();
+        renderProducts();
+      }
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Ștergi acest produs?")) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveLocal();
+      renderProducts();
+    }
+
+    function togglePause() {
+      state.paused = !state.paused;
+      saveLocal();
+      renderProducts();
+    }
+
+    function exportSite() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("body").classList.remove("is-admin");
+      clone.querySelector("#admin-bar").classList.remove("active");
+      clone.querySelector("#login-modal").classList.remove("open");
+      clone.querySelector("#catalog-data").textContent = "\n" + JSON.stringify(state, null, 2) + "\n  ";
+
+      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+    }
+
+    if (new URLSearchParams(window.location.search).has("admin")) {
+      openLoginModal();
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
